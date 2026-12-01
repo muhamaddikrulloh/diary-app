@@ -30,11 +30,9 @@ Aplikasi Diary berbasis React Native dan Expo yang dikembangkan untuk praktikum 
 - Logout menghapus token dan mereset state Redux.
 - Isolasi data: akun lain mendapat `404` saat mengakses diary milik pengguna lain.
 
-## Tugas 30.1 — Authentication dan Authorization
+## Tugas 30.1: Authentication dan Authorization
 
 Bagian ini berisi dokumentasi pengujian sesuai Tugas 30.1: dua akun dengan dua diary per akun, screenshot register/login, CRUD, percobaan akses lintas akun yang ditolak, logout, serta penjelasan konsep authentication, authorization, hashing, enkripsi, dan penggunaan `WHERE user_id`.
-
-> Data pada screenshot adalah data demonstrasi dengan password uji, bukan kredensial asli.
 
 ### Akun dan Data Pengujian
 
@@ -60,15 +58,15 @@ Akun A dan akun B dibuat melalui halaman register. Setelah register berhasil, pe
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/01-register-akun-a.png" width="210" alt="Register akun A"><br>
+      <img src="screenshots/01-register-akun-a.png" width="210" alt="Register akun A"><br>
       <sub><b>Register akun A</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/02-register-akun-b.png" width="210" alt="Register akun B"><br>
+      <img src="screenshots/02-register-akun-b.png" width="210" alt="Register akun B"><br>
       <sub><b>Register akun B</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/03-login-akun-a.png" width="210" alt="Login akun A"><br>
+      <img src="screenshots/03-login-akun-a.png" width="210" alt="Login akun A"><br>
       <sub><b>Login akun A</b></sub>
     </td>
   </tr>
@@ -81,30 +79,30 @@ CRUD dilakukan pada akun A dengan urutan: membuat diary, membaca daftar dan deta
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/04-home-akun-a.png" width="210" alt="Daftar diary akun A"><br>
-      <sub><b>Read — daftar diary</b></sub>
+      <img src="screenshots/04-home-akun-a.png" width="210" alt="Daftar diary akun A"><br>
+      <sub><b>Read: daftar diary</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/05-create.png" width="210" alt="Form tambah diary"><br>
-      <sub><b>Create — tambah diary</b></sub>
+      <img src="screenshots/05-create.png" width="210" alt="Form tambah diary"><br>
+      <sub><b>Create: tambah diary</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/06-detail.png" width="210" alt="Detail diary"><br>
-      <sub><b>Read — detail diary</b></sub>
+      <img src="screenshots/06-detail.png" width="210" alt="Detail diary"><br>
+      <sub><b>Read: detail diary</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/07-edit.png" width="210" alt="Form edit diary"><br>
-      <sub><b>Update — edit diary</b></sub>
+      <img src="screenshots/07-edit.png" width="210" alt="Form edit diary"><br>
+      <sub><b>Update: edit diary</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/08-delete.png" width="210" alt="Konfirmasi hapus diary"><br>
-      <sub><b>Delete — konfirmasi hapus</b></sub>
+      <img src="screenshots/08-delete.png" width="210" alt="Konfirmasi hapus diary"><br>
+      <sub><b>Delete: konfirmasi hapus</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="screenshots/tugas-30-1/09-home-setelah-hapus.png" width="210" alt="Daftar diary setelah dihapus"><br>
-      <sub><b>Setelah delete — sisa 1 diary</b></sub>
+      <img src="screenshots/09-home-setelah-hapus.png" width="210" alt="Daftar diary setelah dihapus"><br>
+      <sub><b>Setelah delete: sisa 1 diary</b></sub>
     </td>
   </tr>
 </table>
@@ -116,20 +114,20 @@ Pengujian dilakukan dengan memakai token milik akun B untuk mengakses diary akun
 <table>
   <tr>
     <td align="center">
-      <img src="screenshots/tugas-30-1/11-postman-list-akun-b.png" width="100%" alt="Daftar diary akun B"><br>
-      <sub><b>GET /api/diaries dengan token akun B — hanya 2 diary miliknya (id 5 dan 6)</b></sub>
+      <img src="screenshots/11-postman-list-akun-b.png" width="100%" alt="Daftar diary akun B"><br>
+      <sub><b>GET /api/diaries dengan token akun B, hanya 2 diary (id 5 dan 6)</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="screenshots/tugas-30-1/12-postman-baca-ditolak.png" width="100%" alt="Baca diary akun A ditolak"><br>
-      <sub><b>GET /api/diaries/3 dengan token akun B → 404 Not Found</b></sub>
+      <img src="screenshots/12-postman-baca-ditolak.png" width="100%" alt="Baca diary akun A ditolak"><br>
+      <sub><b>GET /api/diaries/3 dengan token akun B menghasilkan 404 Not Found</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="screenshots/tugas-30-1/13-postman-hapus-ditolak.png" width="100%" alt="Hapus diary akun A ditolak"><br>
-      <sub><b>DELETE /api/diaries/3 dengan token akun B → 404 Not Found</b></sub>
+      <img src="screenshots/13-postman-hapus-ditolak.png" width="100%" alt="Hapus diary akun A ditolak"><br>
+      <sub><b>DELETE /api/diaries/3 dengan token akun B menghasilkan 404 Not Found</b></sub>
     </td>
   </tr>
 </table>
@@ -141,7 +139,7 @@ Status **404** dipakai agar akun lain tidak bisa membedakan diary yang tidak ada
 Logout menghapus token dari SecureStore dan mereset state Redux. Setelah logout, pengguna dikembalikan ke halaman login dan tidak bisa membuka route privat.
 
 <p align="center">
-  <img src="screenshots/tugas-30-1/10-logout.png" width="230" alt="Halaman login setelah logout"><br>
+  <img src="screenshots/10-logout.png" width="230" alt="Halaman login setelah logout"><br>
   <sub><b>Kembali ke halaman login setelah logout</b></sub>
 </p>
 
@@ -178,7 +176,6 @@ Tanpa kondisi tersebut, pengguna yang sudah login bisa mengakses seluruh diary d
 
 ```text
 ├── screenshots/
-│   └── tugas-30-1/
 ├── diary-app10/
 │   ├── app/
 │   │   ├── (auth)/
@@ -275,11 +272,3 @@ Untuk HP fisik, pastikan HP dan laptop berada pada Wi-Fi yang sama dan port `300
 | `GET` | `/api/diaries/:id` | Bearer token | Mengambil detail diary |
 | `PUT` | `/api/diaries/:id` | Bearer token | Mengubah diary |
 | `DELETE` | `/api/diaries/:id` | Bearer token | Menghapus diary |
-
-## Catatan Keamanan
-
-- File `.env` tidak di-commit. Gunakan `.env.example` sebagai template.
-- `JWT_SECRET` harus berupa string acak minimal 32 karakter.
-- Jangan membagikan token atau password asli.
-- Backend membatasi data menggunakan `WHERE user_id = ?`, bukan hanya proteksi di tampilan.
-- Konfigurasi CORS terbuka hanya untuk praktikum lokal, bukan untuk produksi.
