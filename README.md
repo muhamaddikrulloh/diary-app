@@ -19,6 +19,7 @@ Repository ini digunakan untuk mengumpulkan dan mendokumentasikan hasil praktiku
 | UTS | Pomoro Apps | [Lihat Praktikum](https://github.com/muhamaddikrulloh/pomoro) |
 | Pertemuan 8 | React Redux Toolkit pada React Native | [Lihat Praktikum](https://github.com/muhamaddikrulloh/diary-app/tree/pertemuan-8) |
 | Pertemuan 9 | CRUD Diary App - Dasar | [Lihat Praktikum](https://github.com/muhamaddikrulloh/diary-app/tree/pertemuan-9) |
+| Pertemuan 10 | Authentication dan Authorization | [Lihat Praktikum](https://github.com/muhamaddikrulloh/diary-app/tree/pertemuan-10) |
 
 ## Keterangan
 
