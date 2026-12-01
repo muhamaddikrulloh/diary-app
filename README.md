@@ -30,7 +30,7 @@ Aplikasi Diary berbasis React Native dan Expo yang dikembangkan untuk praktikum 
 - Logout menghapus token dan mereset state Redux.
 - Isolasi data: akun lain mendapat `404` saat mengakses diary milik pengguna lain.
 
-## Tugas 30.1: Authentication dan Authorization
+## Tugas: Authentication dan Authorization
 
 Bagian ini berisi dokumentasi pengujian sesuai Tugas 30.1: dua akun dengan dua diary per akun, screenshot register/login, CRUD, percobaan akses lintas akun yang ditolak, logout, serta penjelasan konsep authentication, authorization, hashing, enkripsi, dan penggunaan `WHERE user_id`.
 
@@ -43,13 +43,13 @@ Bagian ini berisi dokumentasi pengujian sesuai Tugas 30.1: dua akun dengan dua d
 
 **Diary akun A**
 
-1. 😊 Belajar Authentication — 2026-11-30
-2. 📚 Review Materi Pertemuan 9 — 2026-11-29
+1. 😊 Belajar Authentication - 2026-11-30
+2. 📚 Review Materi Pertemuan 9 - 2026-11-29
 
 **Diary akun B**
 
-1. 🌿 Jurnal Pagi — 2026-11-30
-2. ☕ Evaluasi Harian — 2026-11-28
+1. 🌿 Jurnal Pagi - 2026-11-30
+2. ☕ Evaluasi Harian - 2026-11-28
 
 ### 1. Screenshot Register dan Login
 
@@ -143,7 +143,7 @@ Logout menghapus token dari SecureStore dan mereset state Redux. Setelah logout,
   <sub><b>Kembali ke halaman login setelah logout</b></sub>
 </p>
 
-### 5. Penjelasan
+## Penjelasan
 
 #### Authentication vs Authorization
 
@@ -153,6 +153,8 @@ Logout menghapus token dari SecureStore dan mereset state Redux. Setelah logout,
 
 Dengan demikian, authentication menjawab pertanyaan **"siapa pengguna ini?"**, sedangkan authorization menjawab **"apa yang boleh dilakukan pengguna ini?"**.
 
+---
+
 #### Hashing vs Enkripsi
 
 **Hashing** adalah proses satu arah. Nilai asli tidak bisa dikembalikan dari hasil hash. Pada aplikasi ini, password disimpan sebagai hash bcrypt dengan salt dan cost 12 pada kolom `password_hash`. Saat login, password yang dikirim dibandingkan dengan hash menggunakan `bcrypt.compare`, bukan didekripsi.
@@ -160,6 +162,8 @@ Dengan demikian, authentication menjawab pertanyaan **"siapa pengguna ini?"**, s
 **Enkripsi** adalah proses dua arah. Data diubah menggunakan kunci dan bisa dikembalikan ke bentuk asli jika kunci tersedia. Enkripsi dipakai ketika data memang perlu dibaca lagi, misalnya pada koneksi HTTPS. Password tidak disimpan dengan enkripsi karena aplikasi tidak perlu mengetahui isi password asli; yang dibutuhkan hanya verifikasi kecocokan.
 
 Kesimpulannya, password harus di-hash, bukan dienkripsi, dan JWT ditandatangani (signed), bukan dienkripsi.
+
+---
 
 #### Mengapa `WHERE user_id` Diperlukan?
 
