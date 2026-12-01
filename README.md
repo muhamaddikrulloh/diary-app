@@ -1,8 +1,6 @@
-# Diary App - Pertemuan 9: CRUD Diary App (Dasar)
+# Diary App - Pertemuan 10: Authentication dan Authorization
 
-Aplikasi Diary berbasis React Native dan Expo yang dikembangkan untuk praktikum mata kuliah Pemrograman Mobile Multiplatform. Pada pertemuan 9 ini, aplikasi menerapkan arsitektur full-stack end-to-end yang mengintegrasikan frontend mobile, state management global, RESTful API backend, dan database relasional MySQL serta pengujian komprehensif menggunakan Postman.
-
----
+Aplikasi Diary berbasis React Native dan Expo yang dikembangkan untuk praktikum mata kuliah Pemrograman Mobile Multiplatform. Pada pertemuan 10 ini diterapkan authentication dan authorization: register, login, hashing password, JWT, protected routes, penyimpanan token di perangkat, serta isolasi catatan berdasarkan pemiliknya.
 
 ## Disusun Oleh
 
@@ -10,219 +8,132 @@ Aplikasi Diary berbasis React Native dan Expo yang dikembangkan untuk praktikum 
 - **NIM:** 2430511076
 - **Kelas:** 5B
 
----
-
 ## Teknologi yang Digunakan
 
-- **Frontend:** React Native (Expo SDK 58, Expo Router)
-- **State Management:** Redux Toolkit (`createAsyncThunk`), React-Redux
-- **Backend:** Node.js, Express.js, CORS, Dotenv, Mysql2 (Promise API)
-- **Database:** MySQL / MariaDB (Database: `diary_app`, Tabel: `diaries`)
-- **API Testing:** Postman API Platform (Lightweight & Collection v2.1)
+- **Frontend:** React Native, Expo SDK 58, Expo Router
+- **State Management:** Redux Toolkit, React-Redux
+- **Penyimpanan Token:** Expo SecureStore (native), state Redux (web)
+- **Backend:** Node.js, Express 5, mysql2, bcryptjs, jsonwebtoken, cors, dotenv
+- **Database:** MySQL / MariaDB (`diary_app10`)
+- **Pengujian API:** Postman
 
----
+## Fitur
 
-## Struktur Direktori Project
+- Register akun dengan validasi input dan email unik.
+- Login menggunakan email dan password.
+- Password disimpan sebagai hash bcrypt (cost 12), bukan teks asli.
+- JWT HS256 dengan masa berlaku 1 jam.
+- Middleware `requireAuth` untuk memverifikasi Bearer token.
+- CRUD diary yang hanya dapat diakses pemilik catatan.
+- Protected routes menggunakan `Stack.Protected` pada Expo Router.
+- Token native disimpan di SecureStore; web menyimpan sesi di state Redux.
+- Logout menghapus token dan mereset state Redux.
+- Isolasi data: akun lain mendapat `404` saat mengakses diary milik pengguna lain.
+
+## Struktur Direktori
 
 ```text
-├── app/
-│   ├── (tabs)/
-│   │   ├── _layout.tsx      # Tab Navigator (Home & Tambah)
-│   │   ├── index.tsx        # Screen Home (Daftar Buku Harian)
-│   │   └── create.tsx       # Screen Tambah Diary
-│   ├── detail/
-│   │   └── [id].tsx         # Screen Detail Diary (View & Delete)
-│   ├── edit/
-│   │   └── [id].tsx         # Screen Edit Diary (Update Form)
-│   └── _layout.tsx          # Root Stack Navigator & Redux Provider
-├── src/
-│   ├── api.ts               # HTTP client (fetch wrapper: GET, POST, PUT, DELETE)
-│   ├── diarySlice.ts        # Redux Slice & Async Thunks
-│   ├── hooks.ts             # Typed hooks (useAppDispatch, useAppSelector)
-│   └── store.ts             # Redux Store Configuration
-└── backend/
-    ├── src/
-    │   └── server.js        # Express.js REST API Server
-    ├── package.json         # Dependency backend
-    └── schema.sql           # Skema DDL dan seed data MySQL
+├── diary-app10/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   │   ├── _layout.tsx
+│   │   │   ├── login.tsx
+│   │   │   └── register.tsx
+│   │   ├── (private)/
+│   │   │   ├── _layout.tsx
+│   │   │   ├── index.tsx
+│   │   │   ├── create.tsx
+│   │   │   ├── detail/[id].tsx
+│   │   │   └── edit/[id].tsx
+│   │   ├── _layout.tsx
+│   │   └── +not-found.tsx
+│   ├── src/
+│   │   ├── api.ts
+│   │   ├── authSlice.ts
+│   │   ├── diarySlice.ts
+│   │   ├── session.ts
+│   │   ├── store.ts
+│   │   └── ui.tsx
+│   ├── .env.example
+│   └── package.json
+├── diary-api10/
+│   ├── src/
+│   │   ├── db.js
+│   │   ├── auth.js
+│   │   ├── diaries.js
+│   │   └── server.js
+│   ├── schema.sql
+│   ├── .env.example
+│   └── package.json
+└── README.md
 ```
-
----
 
 ## Cara Menjalankan Project
 
-### 1. Persiapan Database MySQL
+### 1. Menyiapkan Database
 
-1. Pastikan MySQL/MariaDB (misal: Laragon, XAMPP) telah aktif.
-2. Eksekusi script SQL yang berada di `backend/schema.sql` untuk membuat database `diary_app` dan tabel `diaries`.
+1. Aktifkan MySQL/MariaDB (Laragon, XAMPP, atau MySQL Server).
+2. Jalankan file `diary-api10/schema.sql` untuk membuat database `diary_app10` beserta tabel `users` dan `diaries`.
 
-```sql
-CREATE DATABASE IF NOT EXISTS diary_app;
-USE diary_app;
+### 2. Menjalankan Backend
 
-CREATE TABLE IF NOT EXISTS diaries (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(150) NOT NULL,
-  diary_date DATE NOT NULL,
-  body TEXT NOT NULL,
-  mood VARCHAR(20) DEFAULT '😊',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+```bash
+cd diary-api10
+npm install
+copy .env.example .env
 ```
 
-### 2. Menjalankan Backend REST API
+Buka `diary-api10/.env`, lalu ganti `JWT_SECRET` dengan secret acak:
 
-1. Masuk ke folder backend:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Siapkan file konfigurasi environment `.env` di dalam folder `backend/`:
-   ```env
-   PORT=3000
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=
-   DB_NAME=diary_app
-   ```
-4. Jalankan server backend:
-   ```bash
-   npm run dev
-   ```
-   *Server akan berjalan di `http://localhost:3000`*.
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
-### 3. Menjalankan Aplikasi Mobile (Frontend)
+Sesuaikan `DB_USER` dan `DB_PASSWORD` dengan konfigurasi MySQL, kemudian jalankan:
 
-1. Dari root folder project, install dependencies:
-   ```bash
-   npm install
-   ```
-2. Siapkan file konfigurasi environment `.env` di root folder:
-   ```env
-   EXPO_PUBLIC_API_URL=http://localhost:3000
-   ```
-   *(Catatan: Jika menguji menggunakan HP fisik / Expo Go di jaringan Wi-Fi lokal, ganti `localhost` dengan alamat IPv4 komputer Anda, contoh: `http://192.168.1.10:3000`)*.
-3. Jalankan aplikasi Expo:
-   ```bash
-   npx expo start -c
-   ```
-4. Tekan tombol `w` untuk membuka versi Web, atau pindai QR code melalui Expo Go pada perangkat Android/iOS.
+```bash
+npm run dev
+```
 
----
+Server berjalan di `http://localhost:3000`. Cek dengan membuka `http://localhost:3000/health`.
 
-## Dokumentasi Pengujian REST API dengan Postman
-### Ringkasan Endpoint
+### 3. Menjalankan Aplikasi Mobile
 
-| No | Operasi | HTTP Method | Endpoint | Status Code | Deskripsi |
-|:--:|:--------|:-----------:|:---------|:-----------:|:----------|
-| 1 | Read All | `GET` | `/api/diaries` | `200 OK` | Mengambil seluruh daftar diary (diurutkan DESC berdasarkan ID) |
-| 2 | Read One | `GET` | `/api/diaries/:id` | `200 OK` | Mengambil detail satu data diary berdasarkan ID |
-| 3 | Create | `POST` | `/api/diaries` | `201 Created` | Menambahkan catatan diary baru ke database MySQL |
-| 4 | Update | `PUT` | `/api/diaries/:id` | `200 OK` | Memperbarui data diary yang ada berdasarkan ID |
-| 5 | Delete | `DELETE` | `/api/diaries/:id` | `200 OK` | Menghapus data diary dari database berdasarkan ID |
+```bash
+cd diary-app10
+npm install
+copy .env.example .env
+npx expo start -c
+```
 
----
+Sesuaikan `EXPO_PUBLIC_API_URL` pada `.env` dengan target pengujian:
 
-### Bukti Pengujian Postman
+| Target | Alamat API |
+|---|---|
+| Browser laptop | `http://localhost:3000` |
+| Android emulator | `http://10.0.2.2:3000` |
+| HP fisik | `http://IP-LAPTOP:3000` |
 
-#### 1. Test GET Semua Diary
-- **Method:** `GET`
-- **URL:** `http://localhost:3000/api/diaries`
-- **Hasil:** Status `200 OK`, mengembalikan array data diary berformat JSON.
+Untuk HP fisik, pastikan HP dan laptop berada pada Wi-Fi yang sama dan port `3000` diizinkan oleh firewall.
 
-![GET All Diaries](assets/screenshots/postman/01_GET_all_diaries.png)
+## Endpoint API
 
----
+| Method | Endpoint | Autentikasi | Keterangan |
+|---|---|---|---|
+| `GET` | `/health` | Tidak | Cek koneksi server dan database |
+| `POST` | `/api/auth/register` | Tidak | Membuat akun baru |
+| `POST` | `/api/auth/login` | Tidak | Login dan mendapatkan JWT |
+| `GET` | `/api/auth/me` | Bearer token | Mengambil profil pengguna |
+| `GET` | `/api/diaries` | Bearer token | Mengambil diary milik pengguna |
+| `POST` | `/api/diaries` | Bearer token | Menambah diary |
+| `GET` | `/api/diaries/:id` | Bearer token | Mengambil detail diary |
+| `PUT` | `/api/diaries/:id` | Bearer token | Mengubah diary |
+| `DELETE` | `/api/diaries/:id` | Bearer token | Menghapus diary |
 
-#### 2. Test GET Satu Diary
-- **Method:** `GET`
-- **URL:** `http://localhost:3000/api/diaries/1`
-- **Hasil:** Status `200 OK`, mengembalikan satu objek diary lengkap dengan atribut `id`, `title`, `diary_date`, `body`, `mood`, dan `created_at`.
+## Catatan Keamanan
 
-![GET Single Diary](assets/screenshots/postman/02_GET_single_diary.png)
-
----
-
-#### 3. Test POST / Create Diary
-- **Method:** `POST`
-- **URL:** `http://localhost:3000/api/diaries`
-- **Headers:** `Content-Type: application/json`
-- **Body (raw JSON):**
-  ```json
-  {
-    "title": "Belajar CRUD",
-    "diary_date": "2026-11-24",
-    "body": "Hari ini belajar REST API menggunakan Express dan MySQL.",
-    "mood": "😊"
-  }
-  ```
-- **Hasil:** Status `201 Created`, data berhasil disimpan ke MySQL dan mengembalikan objek baru beserta ID yang di-generate.
-
-![POST Create Diary](assets/screenshots/postman/03_POST_create_diary.png)
-
----
-
-#### 4. Test PUT / Update Diary
-- **Method:** `PUT`
-- **URL:** `http://localhost:3000/api/diaries/9`
-- **Headers:** `Content-Type: application/json`
-- **Body (raw JSON):**
-  ```json
-  {
-    "title": "Belajar CRUD dan API",
-    "diary_date": "2026-11-24",
-    "body": "Hari ini memahami proses update data melalui REST API.",
-    "mood": "🎯"
-  }
-  ```
-- **Hasil:** Status `200 OK`, kolom pada baris data terkait berhasil diperbarui di database.
-
-![PUT Update Diary](assets/screenshots/postman/04_PUT_update_diary.png)
-
----
-
-#### 5. Test DELETE Diary
-- **Method:** `DELETE`
-- **URL:** `http://localhost:3000/api/diaries/9`
-- **Hasil:** Status `200 OK`, mengembalikan pesan konfirmasi:
-  ```json
-  {
-    "message": "Diary berhasil dihapus"
-  }
-  ```
-
-![DELETE Diary](assets/screenshots/postman/05_DELETE_diary.png)
-
----
-
-## Dokumentasi Antarmuka Aplikasi Mobile
-
-### 1. Home Screen (`/`)
-Menampilkan daftar buku harian yang diambil secara otomatis dari database MySQL melalui Redux Toolkit saat halaman dibuka. Emoji mood tersimpan dan ter-render langsung (`😊`, `🎯`).
-
-![Home Screen](assets/screenshots/Home.png)
-
----
-
-### 2. Tambah Diary (`/create`)
-Form untuk menambahkan diary baru yang berisi input Judul, Isi Diary, dan input Mood emoji dengan default `"😊"`. Ketika tombol **Simpan** ditekan, data dikirim melalui `POST` ke backend dan otomatis dialihkan ke Home.
-
-![Create Screen](assets/screenshots/Create.png)
-
----
-
-### 3. Detail Diary (`/detail/[id]`)
-Menampilkan isi catatan harian secara lengkap beserta emoji mood berukuran besar, tanggal, judul, dan isi cerita. Pada halaman ini disediakan opsi untuk menuju form **Edit** atau melakukan **Hapus** diary.
-
-![Detail Screen](assets/screenshots/Detail.png)
-
----
-
-### 4. Edit Diary (`/edit/[id]`)
-Form pengeditan data diary yang secara otomatis memuat (pre-fill) nilai judul, isi, dan mood yang ada sebelumnya. Menekan tombol **Simpan Perubahan** akan memicu `PUT` request ke backend dan mengembalikan tampilan ke halaman detail dengan data terbaru.
-
-![Edit Screen](assets/screenshots/Edit.png)
+- File `.env` tidak di-commit. Gunakan `.env.example` sebagai template.
+- `JWT_SECRET` harus berupa string acak minimal 32 karakter.
+- Jangan membagikan token atau password asli.
+- Backend membatasi data menggunakan `WHERE user_id = ?`, bukan hanya proteksi di tampilan.
+- Konfigurasi CORS terbuka hanya untuk praktikum lokal, bukan untuk produksi.

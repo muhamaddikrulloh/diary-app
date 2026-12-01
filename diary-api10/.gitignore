@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# local env files
+.env
+.env.*
+!.env.example
+
+# debug
+npm-debug.*
+*.log
+
+# local tooling / IDE / AI / MCP configuration
+.vscode/
+.idea/
+.claude/
+.agents/
+.mcp/
+.opencode/
+.cursor/
+.windsurf/
+.continue/
+.playwright-mcp/
+.postman/
+postman/
+AGENTS.md
+CLAUDE.md
